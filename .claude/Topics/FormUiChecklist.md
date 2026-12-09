@@ -19,6 +19,12 @@ How-to for the grid items: [SmartGridConventions.md](SmartGridConventions.md) (f
 | 1.5 | «Обновить» | да |
 | 1.6 | У каждой кнопки при наведении курсора всплывает подсказка (tooltip) | да |
 
+*Button order (team rule from the lead, 2026-12-09; not a row of the testers' table):* «Обновить» is always the **last**
+button of a toolbar, and «Печать» / Excel export comes right before it. Everything else — CRUD, then the form's own
+actions (stage change, column toggles, …) — goes before them. In C1 toolbars the order is the `CommandLinks.AddRange`
+order (keep `SortOrder` in step); a delimiter that opens an optional group of buttons must sit on the first link that is
+actually visible.
+
 ## 2. Окно формы
 
 | # | Требование |
