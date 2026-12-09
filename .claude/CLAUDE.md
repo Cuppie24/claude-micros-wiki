@@ -97,6 +97,7 @@ Version-pin traps with `Refers.V2`: [GlobalFormsPublishing.md](Topics/GlobalForm
 - [shared-package-property-type-change-stale-resx-blob](SolvedProblems/winforms/shared-package-property-type-change-stale-resx-blob.md) — `InvalidCastException` from `InitializeComponent()` after retyping a designer property in a shared package; stale `.resx` blob.
 - [git-merge-scrambles-resx-grid-entries](SolvedProblems/winforms/git-merge-scrambles-resx-grid-entries.md) — a clean git merge pairs one grid's `ColumnInfo` with another's; check `grep '<data name=' | sort | uniq -d`.
 - [vs-designer-reverts-external-resx-edits](SolvedProblems/winforms/vs-designer-reverts-external-resx-edits.md) — external `.resx` edits are reverted by the designer while the form is open in VS; close it first. Also `sed -i` strips CRLF.
+- [winforms-label-middlecenter-symbol-off-center](SolvedProblems/winforms/winforms-label-middlecenter-symbol-off-center.md) — a symbol («+», «●», «*») in a small `Label` badge sits off-center despite `TextAlign = MiddleCenter`: it centers the font line box; paint it yourself at the measured ink bounds (`TextRenderer`, not `GraphicsPath`).
 - [datarow-itemarray-positional-vs-changed-proc-columns](SolvedProblems/winforms/datarow-itemarray-positional-vs-changed-proc-columns.md) — `dr.ItemArray = new object[]{…}` breaks (`FormatException` on Load) after a DB-only proc column change; write columns by name.
 
 ### micros-libraries
