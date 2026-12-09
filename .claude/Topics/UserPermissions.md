@@ -47,6 +47,32 @@ FROM cwatis.right_objects ORDER BY Right_Object_ParentIds;
 New objects are often created on the dev server (Mars) first — check the server you actually connected to
 (`SELECT @@hostname`) before concluding an object doesn't exist.
 
+### Roles and subjects
+
+A user gets rights only through roles: user → subject → roles → role rights → objects.
+
+| Table | Key columns | Meaning |
+|---|---|---|
+| `right_subjects` | `Subject_Id`, `Subject_UserId` (unique, FK `refers.m_user.UserId`), `Subject_IsAdmin` | one subject per user in this schema; `<schema>.GetSubjectId(_UserId)` returns its id (0 if none) |
+| `roles` | `Role_Id`, `Role_Name` (unique), `Role_Default`, `Role_Checked` / `Role_Approved` (+ `…By`) | role list; `Role_Default = 1` is given to every new subject |
+| `subject_roles` | `Role_Id`, `Right_Subject_Id`, unique pair | a subject's roles (FKs cascade on delete) |
+| `role_rights` | `Role_Id`, `Right_Object_Id`, `Right_Values_Value`, check/approve flags, unique pair | a role's level per object; deleting an object or role cascades here |
+
+The editor (`UserPermissionsUI.V2`) uses these procedures (same names in every schema, none of them logs via `add_rec_info`):
+`AddNewRole(_Name)` inserts only the name and returns the row; `AddSubject(_UserId)` creates the subject and adds the first
+`Role_Default` role; `AddSubjectRole(_SubjectId, _RoleId)` links a role; `EditRoleRight`, `CopyRoleRights`, `DeleteRole`,
+`DeleteSubjectRole`, `DeleteRightObject(_Id)` (deletes the object and its direct children only). A new role has no rights (no
+`role_rights` rows) until set in the editor. Read a user's roles:
+
+```sql
+SELECT r.Role_Id, r.Role_Name
+FROM cwatis.subject_roles sr
+  JOIN cwatis.roles r ON r.Role_Id = sr.Role_Id
+  JOIN cwatis.right_subjects s ON s.Subject_Id = sr.Right_Subject_Id
+  JOIN refers.m_user u ON u.UserId = s.Subject_UserId
+WHERE u.UserName = '<login>';
+```
+
 ## Startup (once per application)
 
 The client configures the library before any form opens (CWATIS: `HelperClasses/Main.cs`, `InitializeGlobalPermissions`):
